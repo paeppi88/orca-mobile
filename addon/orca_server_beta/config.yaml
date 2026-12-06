@@ -1,5 +1,5 @@
-name: Orca Server (Beta)
-version: "0.8.4-beta.1"
+name: Orca Server (Test)
+version: "0.8.4-test.1"
 slug: orca_server_beta
 description: "BETA – neueste Funktionen zuerst (kann Fehler enthalten). Für den Alltag: „Orca Server“."
 url: https://github.com/bastiglaser/orca-mobile
@@ -13,7 +13,8 @@ host_network: true
 ingress: true
 ingress_port: 8766
 panel_icon: mdi:printer-3d-nozzle
-panel_title: Orca Beta
+panel_title: Orca Test
+panel_admin: false
 homeassistant_api: true
 options:
   printers: []
