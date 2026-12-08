@@ -77,6 +77,14 @@ with tempfile.TemporaryDirectory() as tmp:
         ("filament", {"name": "PLA für alle", "inherits": "fdm_filament_common", "from": "User"}, "f4.json"),
         ("process", {"name": "Prozess nur Mein B", "inherits": "0.20mm Test @A", "from": "User",
                      "compatible_printers": ["Mein B"]}, "p1.json"),
+        # Vorlage als eigenes Profil mit Zuordnung, davon abgeleitete Profile ohne eigene Zuordnung
+        # (so legt OrcaSlicer z. B. „process template @Drucker“ und darauf aufbauende Prozesse an)
+        ("process", {"name": "Vorlage @Mein B", "inherits": "", "from": "User",
+                     "compatible_printers": ["Mein B"]}, "p2.json"),
+        ("process", {"name": "Lowrider @Mein B", "inherits": "Vorlage @Mein B", "from": "User"}, "p3.json"),
+        ("filament", {"name": "PLA-Vorlage @Mein A", "inherits": "", "from": "User",
+                      "compatible_printers": ["Mein A"]}, "f5.json"),
+        ("filament", {"name": "PLA von Vorlage", "inherits": "PLA-Vorlage @Mein A", "from": "User"}, "f6.json"),
     ], ["Test"])
     imp = json.loads(store._user_path("filament", "PLA A und B").read_text())
     assert imp.get("_machine") == "Mein A" and imp["compatible_printers"] == ["Mein A", B], imp
@@ -91,9 +99,11 @@ with tempfile.TemporaryDirectory() as tmp:
     expect = {
         A: {"PLA für alle", "PLA web A"},
         B: {"PLA A und B", "PLA für alle", "PLA erbt @B"},
-        "Mein A": {"PLA nur Mein A", "PLA A und B", "PLA für alle", "PLA web Mein A", "PLA web A"},
+        "Mein A": {"PLA nur Mein A", "PLA A und B", "PLA für alle", "PLA web Mein A", "PLA web A",
+                   "PLA-Vorlage @Mein A", "PLA von Vorlage"},
         # direktes Elternprofil „Mein A“ zählt, A als Großelternteil nicht mehr für compatible_printers
-        "Mein A Kopie": {"PLA nur Mein A", "PLA A und B", "PLA für alle", "PLA web Mein A", "PLA web A"},
+        "Mein A Kopie": {"PLA nur Mein A", "PLA A und B", "PLA für alle", "PLA web Mein A", "PLA web A",
+                         "PLA-Vorlage @Mein A", "PLA von Vorlage"},
         "Mein B": {"PLA nur Mein B", "PLA A und B", "PLA für alle", "PLA erbt @B"},
     }
     ok = True
@@ -105,7 +115,7 @@ with tempfile.TemporaryDirectory() as tmp:
             print(f"   FEHLER: erwartet {sorted(want)}")
 
     # Prozess: nur bei „Mein B“, nicht bei A/„Mein A“ (obwohl das Elternprofil für A gedacht ist)
-    for m, want in ((A, set()), ("Mein A", set()), ("Mein B", {"Prozess nur Mein B"}), (B, set())):
+    for m, want in ((A, set()), ("Mein A", set()), ("Mein B", {"Prozess nur Mein B", "Vorlage @Mein B", "Lowrider @Mein B"}), (B, set())):
         got = names(store, "process", m)
         print(f"Prozess {m:14} → {sorted(got)}")
         if got != want:
@@ -117,7 +127,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert sysA == {"Test PLA @A"}, sysA
 
     # Ohne gewählten Drucker: alles sichtbar
-    assert len(names(store, "filament", None)) == 7
+    assert len(names(store, "filament", None)) == 9
 
     assert ok, "Profilfilterung falsch"
     print("OK – Profilfilterung wie in OrcaSlicer")

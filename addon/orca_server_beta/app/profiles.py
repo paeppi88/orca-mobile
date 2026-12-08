@@ -156,7 +156,7 @@ class ProfileStore:
                 base_machine = d.get("_machine")
                 cp = d.get("compatible_printers")
                 if not cp and not base_machine:  # z. B. aus OrcaSlicer übernommen: Kompatibilität vom Elternprofil
-                    cp = self._inherited(t, d, "compatible_printers")
+                    cp = self._inherited_cp(t, d)
                 if cp:
                     # Wie OrcaSlicer: nur der gewählte Drucker oder sein direktes Elternprofil zählt
                     # (nicht gemeinsame Grundprofile wie fdm_machine_common)
@@ -178,6 +178,23 @@ class ProfileStore:
                 return None
             seen.add(parent)
             d = self._read(self._index[t][parent])
+        return None
+
+    def _inherited_cp(self, t: str, d: dict):
+        """compatible_printers über die ganze Elternkette – auch über eigene Elternprofile
+        (z. B. „process template @Drucker“ mit Zuordnung, davon abgeleitete Prozesse ohne)."""
+        seen = set()
+        while d is not None:
+            if d.get("compatible_printers"):
+                return d["compatible_printers"]
+            parent = d.get("inherits")
+            if not parent or parent in seen:
+                return None
+            seen.add(parent)
+            try:
+                d = self.raw(t, parent)[0]
+            except KeyError:
+                return None
         return None
 
     def _compatible(self, d: dict, chain: list[str], name: str, t: str) -> bool:
