@@ -16,6 +16,10 @@ panel_icon: mdi:printer-3d-nozzle
 panel_title: Orca Beta
 panel_admin: false
 homeassistant_api: true
+# NAS: Netzwerkspeicher, den HA mit der Verwendung „Teilen“ einbindet, nur lesend (📁 Vom NAS)
+map:
+  - type: share
+    read_only: true
 options:
   printers: []
   printer_ip: ""

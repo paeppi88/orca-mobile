@@ -41,6 +41,7 @@ Diese Anleitung folgt dem Weg vom Modell bis zum fertigen Druck. Jede Funktion s
 | Eintrag | Funktion |
 |---|---|
 | **📂 Datei laden** | STL, 3MF oder OBJ, auch mehrere auf einmal |
+| **🗄 Vom NAS** (Beta) | Modelle direkt vom Netzwerkspeicher laden, auch von unterwegs über HA. Einmalig in Home Assistant unter *Einstellungen › System › Speicher › Netzwerkspeicher hinzufügen* das NAS (SMB oder NFS) mit der Verwendung **„Teilen“** einbinden. Orca liest dort nur (STL, 3MF, OBJ), es ändert und löscht nichts. Tipp: auf dem NAS einen eigenen Benutzer mit reinen Leserechten verwenden |
 | **⬚ Form oder Text** | Würfel, Zylinder, Kugel, Kegel, Rohr, Torus, Scheibe mit Maßen in mm, oder **Text** (mehrzeilig, Schrifthöhe, Dicke, sechs Schriften) |
 | **📁 Projekte & Export** | gespeicherte Projekte öffnen, siehe [Kapitel 11](#11-projekte-speichern-und-exportieren) |
 

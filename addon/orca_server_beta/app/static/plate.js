@@ -1087,6 +1087,13 @@ export async function uploadFiles(files) {
   }
 }
 
+// Modelle, die der Server schon geladen hat (z. B. vom NAS), auf die Platte legen
+export async function addLoaded(res) {
+  let last;
+  for (const info of res) last = await addObject(info);
+  if (last) select(last);
+}
+
 export function plateForSlicing(idx = plates.active) {
   // nur Teile dieser Platte, die ganz auf der Platte liegen
   return objects.filter(o => o.plate === idx && o.inside).map(o => ({ id: o.id, matrix: o.mesh.matrixWorld.elements.slice(),

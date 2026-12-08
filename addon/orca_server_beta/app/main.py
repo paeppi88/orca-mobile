@@ -21,7 +21,7 @@ import numpy as np
 from .housekeeping import ModelStore, cleanup, storage_info
 import logging
 
-from . import calib, gcode, meshes, orca_cloud, profile_io, sdcp
+from . import calib, gcode, meshes, nas, orca_cloud, profile_io, sdcp
 from .printers import CLASSES as PRINTER_CLASSES, TYPES as PRINTER_TYPES, PrinterHub, slug
 from .printqueue import PrintQueue
 from .profiles import TYPES, ProfileStore
@@ -457,6 +457,30 @@ async def upload_model(file: UploadFile = File(...)):
     data = await file.read()
     try:
         loaded = await asyncio.to_thread(meshes.load_any, data, file.filename or "modell.stl")
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(400, f"Datei konnte nicht gelesen werden: {ex}") from ex
+    return [store_model(m) for m in loaded]
+
+
+@app.get("/api/nas")
+def nas_list(path: str = ""):
+    """Ordner im Netzwerkspeicher (HA: Einstellungen › System › Speicher, Verwendung „Teilen“)."""
+    if not nas.available():
+        return {"available": False, "path": "", "dirs": [], "files": []}
+    try:
+        return {"available": True, **nas.list_dir(path)}
+    except nas.NasError as ex:
+        raise HTTPException(400, str(ex)) from ex
+
+
+@app.post("/api/nas/import")
+async def nas_import(body: dict = Body(...)):
+    try:
+        data, name = await asyncio.to_thread(nas.read_model, str(body.get("path") or ""))
+    except nas.NasError as ex:
+        raise HTTPException(400, str(ex)) from ex
+    try:
+        loaded = await asyncio.to_thread(meshes.load_any, data, name)
     except Exception as ex:  # noqa: BLE001
         raise HTTPException(400, f"Datei konnte nicht gelesen werden: {ex}") from ex
     return [store_model(m) for m in loaded]

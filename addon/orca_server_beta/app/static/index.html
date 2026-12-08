@@ -398,9 +398,15 @@
 <div id="modal-add" class="modal hidden"><div class="modal-box">
   <div class="row space"><b>Hinzufügen</b><button class="ghost" data-act="add-close">✕</button></div>
   <button class="primary" data-act="add-file">📂 Datei laden (STL, 3MF, OBJ)</button>
+  <button data-act="nas">🗄 Vom NAS (Netzwerkspeicher)</button>
   <button data-act="shapes">⬚ Form oder Text</button>
   <button data-act="cad" class="cad-only hidden">🧱 Bauen (Orca CAD)</button>
   <button data-act="projects">📁 Projekte &amp; Export</button>
+</div></div>
+<div id="modal-nas" class="modal hidden"><div class="modal-box">
+  <div class="row space"><b>Vom NAS laden</b><button class="ghost" data-act="nas-close">✕</button></div>
+  <div id="nas-path" class="small muted"></div>
+  <div id="nas-list" class="list"></div>
 </div></div>
 <div id="modal-projects" class="modal hidden"><div class="modal-box">
   <div class="row space"><b>Projekte &amp; Export</b><button class="ghost" data-act="projects-close">✕</button></div>

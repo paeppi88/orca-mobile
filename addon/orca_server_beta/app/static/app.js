@@ -10,6 +10,7 @@ import { renderHelp } from './help.js';
 import { matchPreset } from './filmatch.js';
 import { bindOrcaProfiles, orcaProfilesAction } from './orcaprofiles.js';
 import { initCad, openCad, editInCad, refreshCad } from './cadlink.js';
+import { openNas, nasAction } from './nas.js';
 
 // für automatische Tests (Belastungstest der Oberfläche)
 window.__om = { plate, S };
@@ -97,6 +98,8 @@ function bindUi() {
     else if (['rot-z', 'lay-flat', 'dup', 'del', 'cut', 'orient', 'mirror-x', 'mirror-y', 'mirror-z', 'scale-reset', 'split', 'boolean', 'simplify', 'repair'].includes(a)) plate.objectAction(a);
     else if (a === 'cad') { $('#modal-add').classList.add('hidden'); openCad(); }
     else if (a === 'cad-edit') editInCad();
+    else if (a === 'nas') { $('#modal-add').classList.add('hidden'); openNas(); }
+    else if (a.startsWith('nas-')) nasAction(a, b);
     else if (a === 'shapes') { $('#modal-add').classList.add('hidden'); $('#modal-shapes').classList.remove('hidden'); }
     else if (a === 'shapes-close') $('#modal-shapes').classList.add('hidden');
     else if (a === 'projects') { $('#modal-add').classList.add('hidden'); openProjects(); }
